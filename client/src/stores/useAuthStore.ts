@@ -21,7 +21,8 @@ export const useAuthStore = create<AuthStore>((set) => ({
 			const response = await axiosInstance.get("/admin/check");
 			set({ isAdmin: response.data.admin });
 		} catch (error: any) {
-			set({ isAdmin: false, error: error.response.data.message });
+			// FIX: gunakan optional chaining agar tidak crash jika network error (error.response undefined)
+			set({ isAdmin: false, error: error.response?.data?.message || error.message });
 		} finally {
 			set({ isLoading: false });
 		}

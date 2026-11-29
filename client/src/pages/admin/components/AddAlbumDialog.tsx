@@ -10,11 +10,14 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { axiosInstance } from "@/lib/axios";
+import { useMusicStore } from "@/stores/useMusicStore";
 import { Plus, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 
 const AddAlbumDialog = () => {
+	// FIX: ambil fetchAlbums & fetchStats agar daftar album dan statistik ter-update setelah tambah album
+	const { fetchAlbums, fetchStats } = useMusicStore();
 	const [albumDialogOpen, setAlbumDialogOpen] = useState(false);
 	const [isLoading, setIsLoading] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
@@ -62,6 +65,8 @@ const AddAlbumDialog = () => {
 			setImageFile(null);
 			setAlbumDialogOpen(false);
 			toast.success("Album created successfully");
+			// FIX: refresh data album & stats setelah berhasil membuat album baru
+			await Promise.all([fetchAlbums(), fetchStats()]);
 		} catch (error: any) {
 			toast.error("Failed to create album: " + error.message);
 		} finally {
@@ -71,12 +76,15 @@ const AddAlbumDialog = () => {
 
 	return (
 		<Dialog open={albumDialogOpen} onOpenChange={setAlbumDialogOpen}>
-			<DialogTrigger asChild>
-				<Button className='bg-violet-500 hover:bg-violet-600 text-white'>
-					<Plus className='mr-2 h-4 w-4' />
-					Add Album
-				</Button>
-			</DialogTrigger>
+			{/* FIX: Base UI DialogTrigger memakai prop `render`, bukan `asChild` (Radix) */}
+			<DialogTrigger
+				render={
+					<Button className='bg-violet-500 hover:bg-violet-600 text-white'>
+						<Plus className='mr-2 h-4 w-4' />
+						Add Album
+					</Button>
+				}
+			/>
 			<DialogContent className='bg-zinc-900 border-zinc-700'>
 				<DialogHeader>
 					<DialogTitle>Add New Album</DialogTitle>

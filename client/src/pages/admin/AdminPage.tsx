@@ -14,10 +14,12 @@ const AdminPage = () => {
 	const { fetchAlbums, fetchSongs, fetchStats } = useMusicStore();
 
 	useEffect(() => {
+		// FIX: hanya fetch data admin jika user terverifikasi sebagai admin
+		if (!isAdmin) return;
 		fetchAlbums();
 		fetchSongs();
 		fetchStats();
-	}, [fetchAlbums, fetchSongs, fetchStats]);
+	}, [isAdmin, fetchAlbums, fetchSongs, fetchStats]);
 
 	if (!isAdmin && !isLoading) return <div>Unauthorized</div>;
 
@@ -32,11 +34,12 @@ const AdminPage = () => {
 
 			<Tabs defaultValue='songs' className='space-y-6'>
 				<TabsList className='p-1 bg-zinc-800/50'>
-					<TabsTrigger value='songs' className='data-[state=active]:bg-zinc-700'>
+					{/* FIX: Base UI TabsTrigger memakai atribut data-active, bukan data-[state=active] */}
+					<TabsTrigger value='songs' className='data-active:bg-zinc-700'>
 						<Music className='mr-2 size-4' />
 						Songs
 					</TabsTrigger>
-					<TabsTrigger value='albums' className='data-[state=active]:bg-zinc-700'>
+					<TabsTrigger value='albums' className='data-active:bg-zinc-700'>
 						<Album className='mr-2 size-4' />
 						Albums
 					</TabsTrigger>

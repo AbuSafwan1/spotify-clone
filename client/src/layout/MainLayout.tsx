@@ -31,10 +31,11 @@ const MainLayout = () => {
       >
         <AudioPlayer />
         {/* left sidebar */}
+        {/* FIX: pada react-resizable-panels v4, angka diartikan sebagai pixel; gunakan string "%" untuk persentase */}
         <ResizablePanel
-          defaultSize={20}
-          minSize={isMobile ? 0 : 10}
-          maxSize={30}
+          defaultSize="20%"
+          minSize={isMobile ? "0%" : "10%"}
+          maxSize="30%"
         >
           <LeftSidebar />
         </ResizablePanel>
@@ -42,7 +43,7 @@ const MainLayout = () => {
         <ResizableHandle className="w-2 bg-black rounded-lg transition-colors" />
 
         {/* Main content */}
-        <ResizablePanel defaultSize={isMobile ? 80 : 60}>
+        <ResizablePanel defaultSize={isMobile ? "80%" : "60%"}>
           <Outlet />
         </ResizablePanel>
 
@@ -52,10 +53,10 @@ const MainLayout = () => {
 
             {/* right sidebar */}
             <ResizablePanel
-              defaultSize={20}
-              minSize={0}
-              maxSize={25}
-              collapsedSize={0}
+              defaultSize="20%"
+              minSize="0%"
+              maxSize="25%"
+              collapsedSize="0%"
             >
               <FriendsActivity />
             </ResizablePanel>

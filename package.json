@@ -1,0 +1,22 @@
+{
+  "name": "spotify-clone",
+  "version": "1.0.0",
+  "description": "",
+  "keywords": [],
+  "homepage": "https://github.com/AbuSafwan1/spotify-clone#readme",
+  "bugs": {
+    "url": "https://github.com/AbuSafwan1/spotify-clone/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AbuSafwan1/spotify-clone.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "build": "npm install --prefix server && npm install --prefix client && npm run build --prefix client ",
+    "start": "npm start --prefix server"
+  }
+}

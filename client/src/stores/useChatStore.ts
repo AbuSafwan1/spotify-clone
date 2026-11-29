@@ -49,7 +49,8 @@ export const useChatStore = create<ChatStore>((set, get) => ({
       const response = await axiosInstance.get("/users");
       set({ users: response.data });
     } catch (error: any) {
-      set({ error: error.response.data.message });
+      // FIX: gunakan optional chaining agar tidak crash jika network error
+      set({ error: error.response?.data?.message || error.message });
     } finally {
       set({ isLoading: false });
     }
@@ -57,6 +58,8 @@ export const useChatStore = create<ChatStore>((set, get) => ({
 
   initSocket: (userId) => {
     if (!get().isConnected) {
+      // FIX: bersihkan listener lama sebelum mendaftarkan yang baru agar tidak duplikat (mis. saat StrictMode/reconnect)
+      socket.removeAllListeners();
       socket.auth = { userId };
       socket.connect();
 
@@ -113,6 +116,8 @@ export const useChatStore = create<ChatStore>((set, get) => ({
 
   disconnectSocket: () => {
     if (get().isConnected) {
+      // FIX: hapus listener sebelum disconnect untuk mencegah listener menumpuk
+      socket.removeAllListeners();
       socket.disconnect();
       set({ isConnected: false });
     }
@@ -131,7 +136,8 @@ export const useChatStore = create<ChatStore>((set, get) => ({
       const response = await axiosInstance.get(`/users/messages/${userId}`);
       set({ messages: response.data });
     } catch (error: any) {
-      set({ error: error.response.data.message });
+      // FIX: gunakan optional chaining agar tidak crash jika network error
+      set({ error: error.response?.data?.message || error.message });
     } finally {
       set({ isLoading: false });
     }

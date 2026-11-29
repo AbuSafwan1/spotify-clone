@@ -42,18 +42,19 @@ export const PlaybackControls = () => {
     audio.addEventListener("timeupdate", updateTime);
     audio.addEventListener("loadedmetadata", updateDuration);
 
-    const handleEnded = () => {
-      usePlayerStore.setState({ isPlaying: false });
-    };
-
-    audio.addEventListener("ended", handleEnded);
-
+    // FIX: hapus listener "ended" yang mengeset isPlaying=false karena AudioPlayer sudah menangani auto-next via playNext()
     return () => {
       audio.removeEventListener("timeupdate", updateTime);
       audio.removeEventListener("loadedmetadata", updateDuration);
-      audio.removeEventListener("ended", handleEnded);
     };
   }, [currentSong]);
+
+  // FIX: sinkronkan volume audio secara terpisah agar tidak perlu memasang ulang listener timeupdate/loadedmetadata
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.volume = volume / 100;
+    }
+  }, [volume, currentSong]);
 
   // FIX 1: Tangani tipe number maupun array untuk seek
   const handleSeek = (value: number | readonly number[]) => {

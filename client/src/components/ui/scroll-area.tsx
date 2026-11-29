@@ -1,4 +1,4 @@
-import * as React from "react"
+// FIX: hapus import React yang tidak terpakai (error TS6133 saat tsc -b)
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area"
 import { cn } from "cn"
 

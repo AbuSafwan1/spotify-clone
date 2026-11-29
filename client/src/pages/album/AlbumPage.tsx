@@ -8,7 +8,8 @@ import { useParams } from "react-router-dom";
 
 export const formatDuration = (seconds: number) => {
 	const minutes = Math.floor(seconds / 60);
-	const remainingSeconds = seconds % 60;
+	// FIX: bulatkan detik ke bawah dengan Math.floor agar tidak menampilkan angka desimal
+	const remainingSeconds = Math.floor(seconds % 60);
 	return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
 };
 

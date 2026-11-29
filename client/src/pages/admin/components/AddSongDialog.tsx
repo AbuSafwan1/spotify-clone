@@ -30,7 +30,8 @@ interface NewSong {
 }
 
 const AddSongDialog = () => {
-  const { albums } = useMusicStore();
+  // FIX: ambil fetchSongs & fetchStats agar tabel lagu dan statistik langsung ter-refresh
+  const { albums, fetchSongs, fetchStats } = useMusicStore();
   const [songDialogOpen, setSongDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -89,7 +90,10 @@ const AddSongDialog = () => {
         audio: null,
         image: null,
       });
+      // FIX: tutup dialog dan refresh daftar lagu serta statistik setelah berhasil menambah lagu
+      setSongDialogOpen(false);
       toast.success("Song added successfully");
+      await Promise.all([fetchSongs(), fetchStats()]);
     } catch (error: any) {
       toast.error("Failed to add song: " + error.message);
     } finally {
@@ -99,12 +103,15 @@ const AddSongDialog = () => {
 
   return (
     <Dialog open={songDialogOpen} onOpenChange={setSongDialogOpen}>
-      <DialogTrigger asChild>
-        <Button className="bg-emerald-500 hover:bg-emerald-600 text-black">
-          <Plus className="mr-2 h-4 w-4" />
-          Add Song
-        </Button>
-      </DialogTrigger>
+      {/* FIX: Base UI DialogTrigger memakai prop `render`, bukan `asChild` (Radix) */}
+      <DialogTrigger
+        render={
+          <Button className="bg-emerald-500 hover:bg-emerald-600 text-black">
+            <Plus className="mr-2 h-4 w-4" />
+            Add Song
+          </Button>
+        }
+      />
 
       <DialogContent className="bg-zinc-900 border-zinc-700 max-h-[80vh] overflow-auto">
         <DialogHeader>
@@ -120,9 +127,11 @@ const AddSongDialog = () => {
             accept="audio/*"
             ref={audioInputRef}
             hidden
-            onChange={(e) =>
-              setFiles((prev) => ({ ...prev, audio: e.target.files![0] }))
-            }
+            onChange={(e) => {
+              // FIX: cek e.target.files?.[0] agar aman jika user membatalkan pemilihan file
+              const file = e.target.files?.[0];
+              if (file) setFiles((prev) => ({ ...prev, audio: file }));
+            }}
           />
 
           <input
@@ -130,9 +139,11 @@ const AddSongDialog = () => {
             ref={imageInputRef}
             className="hidden"
             accept="image/*"
-            onChange={(e) =>
-              setFiles((prev) => ({ ...prev, image: e.target.files![0] }))
-            }
+            onChange={(e) => {
+              // FIX: cek e.target.files?.[0] agar aman jika user membatalkan pemilihan file
+              const file = e.target.files?.[0];
+              if (file) setFiles((prev) => ({ ...prev, image: file }));
+            }}
           />
 
           {/* image upload area */}
